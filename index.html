@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tao Quotidien</title>
+    <style>
+        :root {
+            --bg: #fdfbf7;
+            --text: #2c2c2c;
+            --muted: #888888;
+            --border: #e0dcd3;
+        }
+        [data-theme="dark"] {
+            --bg: #161616;
+            --text: #d8d5ce;
+            --muted: #6e6e6e;
+            --border: #2c2c2c;
+        }
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: Georgia, "Times New Roman", serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            height: 100svh;
+            max-height: 100svh;
+            overflow: hidden;
+            margin: 0;
+            padding: 1rem 1.5rem;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        header {
+            width: 100%;
+            max-width: 600px;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: system-ui, -apple-system, sans-serif;
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+        .chapitre-titre {
+            text-align: center;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--muted);
+        }
+        main {
+            max-width: 600px;
+            width: 100%;
+            flex: 1 1 auto;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+            text-align: center;
+            line-height: 1.6;
+            font-size: 1rem;
+            padding: 0.5rem;
+            margin: 0.5rem 0;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+            touch-action: pan-y;
+        }
+        main::-webkit-scrollbar { width: 4px; }
+        main::-webkit-scrollbar-thumb {
+            background-color: var(--border);
+            border-radius: 4px;
+        }
+        p {
+            white-space: pre-line;
+            margin: auto 0;
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+        footer {
+            width: 100%;
+            max-width: 600px;
+            flex-shrink: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: nowrap;
+            gap: 12px;
+            padding-top: 0.5rem;
+            padding-bottom: env(safe-area-inset-bottom, 0.5rem);
+        }
+        button, select {
+            background: none;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        footer button {
+            padding: 6px 14px;
+            font-weight: bold;
+        }
+        button:hover, select:hover {
+            color: var(--text);
+            border-color: var(--text);
+        }
+        select option {
+            background-color: var(--bg);
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="top-bar">
+            <button id="btn-aujourdhui" title="Revenir au texte du jour">Aujourd'hui</button>
+            <button id="btn-theme" aria-label="Changer de thème">◐ Mode sombre</button>
+        </div>
+        <div class="chapitre-titre" id="titre">Chargement...</div>
+    </header>
+
+    <main>
+        <p id="contenu"></p>
+    </main>
+
+    <footer>
+        <button id="btn-prev" aria-label="Chapitre précédent">&lt;</button>
+        <select id="select-chapitre" aria-label="Choisir un chapitre"></select>
+        <button id="btn-next" aria-label="Chapitre suivant">&gt;</button>
+    </footer>
+
+    <script>
+        const TOTAL_TEXTES = 81;
+        let chapitreActuel = 1;
+        let enTransition = false;
+
+        // 1. Calcul du chapitre du jour
+        function getChapitreDuJour() {
+            const now = new Date();
+            const dateSeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
+            const hash = Math.sin(dateSeed) * 10000;
+            const randomFraction = hash - Math.floor(hash);
+            return Math.floor(randomFraction * TOTAL_TEXTES) + 1;
+        }
+
+        // 2. Chargement du texte avec transition fluide
+        async function chargerChapitre(numero, direction = 'none') {
+            if (enTransition) return;
+            
+            chapitreActuel = numero;
+            document.getElementById('select-chapitre').value = numero;
+            document.getElementById('titre').textContent = `Chapitre ${numero}`;
+            const contenuEl = document.getElementById('contenu');
+            const mainEl = document.querySelector('main');
+
+            if (direction !== 'none') {
+                enTransition = true;
+                const deplacementSortie = direction === 'next' ? '-25px' : '25px';
+                contenuEl.style.opacity = '0';
+                contenuEl.style.transform = `translateX(${deplacementSortie})`;
+                await new Promise(resolve => setTimeout(resolve, 200));
+            }
+
+            try {
+                const reponse = await fetch(`textes/${numero}.txt`, { cache: "no-store" });
+                if (!reponse.ok) throw new Error("Fichier introuvable");
+                
+                const buffer = await reponse.arrayBuffer();
+                // Mets 'windows-1252' ici si tu n'as pas converti tes fichiers en UTF-8
+                const decodeur = new TextDecoder('utf-8'); 
+                contenuEl.textContent = decodeur.decode(buffer);
+                mainEl.scrollTop = 0;
+            } catch (erreur) {
+                contenuEl.textContent = `Impossible de charger le fichier textes/${numero}.txt.`;
+            }
+
+            if (direction !== 'none') {
+                const deplacementEntree = direction === 'next' ? '25px' : '-25px';
+                contenuEl.style.transition = 'none';
+                contenuEl.style.transform = `translateX(${deplacementEntree})`;
+                contenuEl.offsetHeight; 
+
+                contenuEl.style.transition = 'opacity 0.2s ease, transform 0.2s ease';
+                contenuEl.style.opacity = '1';
+                contenuEl.style.transform = 'translateX(0)';
+                setTimeout(() => { enTransition = false; }, 200);
+            }
+        }
+
+        // 3. Initialisation du menu déroulant (1 à 81)
+        const select = document.getElementById('select-chapitre');
+        for (let i = 1; i <= TOTAL_TEXTES; i++) {
+            const option = document.createElement('option');
+            option.value = i;
+            option.textContent = `Chapitre ${i}`;
+            select.appendChild(option);
+        }
+
+        // 4. Boutons de navigation
+        select.addEventListener('change', (e) => chargerChapitre(Number(e.target.value), 'none'));
+        
+        document.getElementById('btn-prev').addEventListener('click', () => {
+            const prev = chapitreActuel > 1 ? chapitreActuel - 1 : TOTAL_TEXTES;
+            chargerChapitre(prev, 'prev');
+        });
+
+        document.getElementById('btn-next').addEventListener('click', () => {
+            const next = chapitreActuel < TOTAL_TEXTES ? chapitreActuel + 1 : 1;
+            chargerChapitre(next, 'next');
+        });
+
+        document.getElementById('btn-aujourdhui').addEventListener('click', () => {
+            chargerChapitre(getChapitreDuJour(), 'none');
+        });
+
+        // 5. Raccourcis clavier (flèches gauche / droite)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') document.getElementById('btn-prev').click();
+            if (e.key === 'ArrowRight') document.getElementById('btn-next').click();
+        });
+
+        // 6. Swipe tactile (gauche / droite)
+        let touchStartX = 0;
+        let touchStartY = 0;
+        const zoneTexte = document.querySelector('main');
+
+        zoneTexte.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+            touchStartY = e.changedTouches[0].screenY;
+        }, { passive: true });
+
+        zoneTexte.addEventListener('touchend', (e) => {
+            const diffX = e.changedTouches[0].screenX - touchStartX;
+            const diffY = e.changedTouches[0].screenY - touchStartY;
+
+            if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
+                if (diffX < 0) {
+                    document.getElementById('btn-next').click();
+                } else {
+                    document.getElementById('btn-prev').click();
+                }
+            }
+        }, { passive: true });
+
+        // 7. Mode sombre
+        const btnTheme = document.getElementById('btn-theme');
+        function appliquerTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+            btnTheme.textContent = theme === 'dark' ? '☀ Mode clair' : '◐ Mode sombre';
+        }
+
+        btnTheme.addEventListener('click', () => {
+            const actuel = document.documentElement.getAttribute('data-theme');
+            appliquerTheme(actuel === 'dark' ? 'light' : 'dark');
+        });
+
+        const themeSauvegarde = localStorage.getItem('theme') || 
+            (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        appliquerTheme(themeSauvegarde);
+
+        // Lancement initial
+        chargerChapitre(getChapitreDuJour());
+    </script>
+</body>
+</html>
