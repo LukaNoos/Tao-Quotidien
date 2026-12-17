@@ -17,7 +17,23 @@
             --muted: #6e6e6e;
             --border: #2c2c2c;
         }
+		body::before {
+            content: "";
+            position: fixed;
+            inset: 0; /* Prend tout l'écran (top, right, bottom, left à 0) */
+            background-image: url('background.png');
+            background-position: center;
+            background-repeat: no-repeat;
+            background-size: contain; 
+            opacity: 0.5; 
+            z-index: -1; 
+            pointer-events: none; 
+        }
+		[data-theme="dark"] body::before {
+    opacity: 0.2;
+}
         body {
+			position: relative; 
             background-color: var(--bg);
             color: var(--text);
             font-family: Georgia, "Times New Roman", serif;
@@ -176,7 +192,6 @@
                 if (!reponse.ok) throw new Error("Fichier introuvable");
                 
                 const buffer = await reponse.arrayBuffer();
-                // Mets 'windows-1252' ici si tu n'as pas converti tes fichiers en UTF-8
                 const decodeur = new TextDecoder('utf-8'); 
                 contenuEl.textContent = decodeur.decode(buffer);
                 mainEl.scrollTop = 0;
@@ -257,7 +272,7 @@
         function appliquerTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-            btnTheme.textContent = theme === 'dark' ? '☀ Mode clair' : '◐ Mode sombre';
+            btnTheme.textContent = theme === 'dark' ? '◐ Yin' : '◑ Yang';
         }
 
         btnTheme.addEventListener('click', () => {
