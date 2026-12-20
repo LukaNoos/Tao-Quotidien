@@ -20,17 +20,17 @@
 		body::before {
             content: "";
             position: fixed;
-            inset: 0; /* Prend tout l'écran (top, right, bottom, left à 0) */
+            inset: 0; 
             background-image: url('background.png');
             background-position: center;
             background-repeat: no-repeat;
             background-size: contain; 
-            opacity: 0.5; 
+            opacity: 0.1; 
             z-index: -1; 
             pointer-events: none; 
         }
 		[data-theme="dark"] body::before {
-    opacity: 0.2;
+		opacity: 0.1;
 }
         body {
 			position: relative; 
@@ -48,6 +48,18 @@
             box-sizing: border-box;
             transition: background-color 0.3s, color 0.3s;
         }
+		a		{
+			text-decoration: underline;
+			color: var(--text);
+			}
+		a:hover {
+			color: var(--text);
+			text-decoration: none;
+		}
+		a:visited {
+			color: var(--text);
+			text-decoration: underline;
+		}
         header {
             width: 100%;
             max-width: 600px;
@@ -66,7 +78,7 @@
         }
         .chapitre-titre {
             text-align: center;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             text-transform: uppercase;
             letter-spacing: 2px;
             color: var(--muted);
@@ -136,11 +148,10 @@
     </style>
 </head>
 <body>
-
     <header>
         <div class="top-bar">
-            <button id="btn-aujourdhui" title="Revenir au texte du jour">Aujourd'hui</button>
-            <button id="btn-theme" aria-label="Changer de thème">◐ Mode sombre</button>
+            <button id="btn-aujourdhui" title="Revenir au texte du jour">Aujourd'hui <p id="date" style="font-size:0.7rem"></p></button>
+            <button id="btn-theme" aria-label="Changer de thème" title="Thème">◐</button>
         </div>
         <div class="chapitre-titre" id="titre">Chargement...</div>
     </header>
@@ -150,17 +161,19 @@
     </main>
 
     <footer>
-        <button id="btn-prev" aria-label="Chapitre précédent">&lt;</button>
+        <button id="btn-prev" aria-label="Chapitre précédent" title="Chapitre précédent">&lt;</button>
         <select id="select-chapitre" aria-label="Choisir un chapitre"></select>
-        <button id="btn-next" aria-label="Chapitre suivant">&gt;</button>
-    </footer>
+        <button id="btn-next" aria-label="Chapitre suivant" title="Chapitre suivant">&gt;</button><br><br>
+    </footer><br>
+	<p style="font-size:0.7rem;text-align:center">Traduction : Conradin von Lauer (<a href="https://www.jeandebonnot.fr/" target="_blank">Jean de Bonnot</a>, 1990)
+	Page : <a href="https://linktr.ee/lukanoos" target="_blank">LukaNoos</a> (2026-2027)</p>
+	
 
     <script>
         const TOTAL_TEXTES = 81;
         let chapitreActuel = 1;
         let enTransition = false;
 
-        // 1. Calcul du chapitre du jour
         function getChapitreDuJour() {
             const now = new Date();
             const dateSeed = now.getFullYear() * 10000 + (now.getMonth() + 1) * 100 + now.getDate();
@@ -169,7 +182,22 @@
             return Math.floor(randomFraction * TOTAL_TEXTES) + 1;
         }
 
-        // 2. Chargement du texte avec transition fluide
+  const dateElement = document.getElementById("date");
+  const maintenant = new Date();
+
+  const dateFormatee = maintenant.toLocaleDateString("fr-FR", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
+
+  const dateAvecMajuscules = dateFormatee.replace(/\b[a-zà-ÿ]{3,}/g, (mot) => {
+    return mot.charAt(0).toUpperCase() + mot.slice(1);
+  });
+
+  dateElement.textContent = dateAvecMajuscules;
+ 
         async function chargerChapitre(numero, direction = 'none') {
             if (enTransition) return;
             
@@ -212,7 +240,6 @@
             }
         }
 
-        // 3. Initialisation du menu déroulant (1 à 81)
         const select = document.getElementById('select-chapitre');
         for (let i = 1; i <= TOTAL_TEXTES; i++) {
             const option = document.createElement('option');
@@ -221,7 +248,6 @@
             select.appendChild(option);
         }
 
-        // 4. Boutons de navigation
         select.addEventListener('change', (e) => chargerChapitre(Number(e.target.value), 'none'));
         
         document.getElementById('btn-prev').addEventListener('click', () => {
@@ -238,13 +264,11 @@
             chargerChapitre(getChapitreDuJour(), 'none');
         });
 
-        // 5. Raccourcis clavier (flèches gauche / droite)
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft') document.getElementById('btn-prev').click();
             if (e.key === 'ArrowRight') document.getElementById('btn-next').click();
         });
 
-        // 6. Swipe tactile (gauche / droite)
         let touchStartX = 0;
         let touchStartY = 0;
         const zoneTexte = document.querySelector('main');
@@ -267,12 +291,11 @@
             }
         }, { passive: true });
 
-        // 7. Mode sombre
         const btnTheme = document.getElementById('btn-theme');
         function appliquerTheme(theme) {
             document.documentElement.setAttribute('data-theme', theme);
             localStorage.setItem('theme', theme);
-            btnTheme.textContent = theme === 'dark' ? '◐ Yin' : '◑ Yang';
+            btnTheme.textContent = theme === 'dark' ? '◐' : '◐';
         }
 
         btnTheme.addEventListener('click', () => {
@@ -284,7 +307,6 @@
             (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
         appliquerTheme(themeSauvegarde);
 
-        // Lancement initial
         chargerChapitre(getChapitreDuJour());
     </script>
 </body>
