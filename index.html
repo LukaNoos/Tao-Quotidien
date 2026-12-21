@@ -5,18 +5,58 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tao Quotidien</title>
     <style>
+		html.lenis, html.lenis body {
+			height: auto;
+}
         :root {
             --bg: #fdfbf7;
             --text: #2c2c2c;
             --muted: #888888;
             --border: #e0dcd3;
+			--bg-carte: rgba(255, 255, 255, 0.1);
+			--bordure-carte: rgba(0, 0, 0, 0.12);
         }
         [data-theme="dark"] {
             --bg: #161616;
             --text: #d8d5ce;
             --muted: #6e6e6e;
             --border: #2c2c2c;
+			--bg-carte: rgba(20, 20, 24, 0.1);
+			--bordure-carte: rgba(255, 255, 255, 0.12);
         }
+		.carte {
+			display: flex;
+			flex-direction: column;
+			max-height: 70vh; 
+			background-color: var(--bg-carte);
+			border: 1px solid var(--bordure-carte);
+			backdrop-filter: blur(8px);
+			-webkit-backdrop-filter: blur(8px);
+			border-radius: 12px;
+			overflow: hidden; 
+			transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+		.carte:hover #contenu {
+			scrollbar-color: rgba(150, 150, 150, 0.4) transparent;
+}
+        .carte .chapitre-titre {
+			flex-shrink: 0; 
+			padding: 1rem;
+			text-align: center;
+			font-size: 0.9rem;
+			text-transform: uppercase;
+			letter-spacing: 2px;
+			color: var(--muted);
+        }
+		#contenu {
+			flex: 1; 
+			overflow-y: auto;
+			margin: 0;
+			scroll-behavior: smooth;
+			scrollbar-width: thin;
+			scrollbar-color: transparent transparent; 
+			transition: scrollbar-color 0.3s ease;
+}
 		body::before {
             content: "";
             position: fixed;
@@ -76,20 +116,13 @@
             font-size: 0.85rem;
             color: var(--muted);
         }
-        .chapitre-titre {
-            text-align: center;
-            font-size: 0.9rem;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            color: var(--muted);
-        }
         main {
-            max-width: 600px;
+            max-width: 300px;
             width: 100%;
             flex: 1 1 auto;
             min-height: 0;
-            overflow-y: auto;
-            overflow-x: hidden;
+            overflow: hidden;
+			scroll-behavior: smooth;
             display: flex;
             flex-direction: column;
             text-align: center;
@@ -97,14 +130,7 @@
             font-size: 1rem;
             padding: 0.5rem;
             margin: 0.5rem 0;
-            scrollbar-width: thin;
-            scrollbar-color: var(--border) transparent;
             touch-action: pan-y;
-        }
-        main::-webkit-scrollbar { width: 4px; }
-        main::-webkit-scrollbar-thumb {
-            background-color: var(--border);
-            border-radius: 4px;
         }
         p {
             white-space: pre-line;
@@ -153,11 +179,12 @@
             <button id="btn-aujourdhui" title="Revenir au texte du jour">Aujourd'hui <p id="date" style="font-size:0.7rem"></p></button>
             <button id="btn-theme" aria-label="Changer de thème" title="Thème">◐</button>
         </div>
-        <div class="chapitre-titre" id="titre">Chargement...</div>
     </header>
-
     <main>
+	<div class="carte">
+	<div class="chapitre-titre" id="titre">Chargement...</div>
         <p id="contenu"></p>
+	</div>
     </main>
 
     <footer>
@@ -309,5 +336,19 @@
 
         chargerChapitre(getChapitreDuJour());
     </script>
+	<script src="https://unpkg.com"></script>
+	<script>
+  const lenis = new Lenis({
+    duration: 1.2, // Durée de l'inertie en secondes (plus élevé = plus lent)
+    wheelMultiplier: 0.7, // Vitesse de la molette (< 1 = plus lent, > 1 = plus rapide)
+    smoothWheel: true
+  });
+
+  function raf(time) {
+    lenis.raf(time);
+    requestAnimationFrame(raf);
+  }
+  requestAnimationFrame(raf);
+</script>
 </body>
 </html>
