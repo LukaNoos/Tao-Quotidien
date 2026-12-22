@@ -2,8 +2,20 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+	<title>Tao au quotidien ☯</title>
+	<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMDAgMTAwIj48dGV4dCB5PSIuOWVtIiBmb250LXNpemU9IjkwIj7imK88L3RleHQ+PC9zdmc+">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tao Quotidien</title>
+	<meta name="description" content="Un jour, un chapitre du Tao." />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://raw.githubusercontent.com/LukaNoos/Tao-Quotidien/refs/heads/main/apercu.jpg" />
+	<meta property="og:title" content="Tao au quotidien ☯" />
+	<meta property="og:description" content="Un jour, un chapitre du Tao." />
+	<meta property="og:image" content="https://raw.githubusercontent.com/LukaNoos/Tao-Quotidien/refs/heads/main/apercu.jpg" />
+	<meta property="og:locale" content="fr_FR" />
+	<meta name="twitter:card" content="summary_large_image" />
+	<meta name="twitter:title" content="Tao au quotidien ☯" />
+	<meta name="twitter:description" content="Un jour, un chapitre du Tao." />
+	<meta name="twitter:image" content="https://raw.githubusercontent.com/LukaNoos/Tao-Quotidien/refs/heads/main/apercu.jpg" />
     <style>
 		html.lenis, html.lenis body {
 			height: auto;
@@ -176,8 +188,8 @@
 <body>
     <header>
         <div class="top-bar">
-            <button id="btn-aujourdhui" title="Revenir au texte du jour">Aujourd'hui <p id="date" style="font-size:0.7rem"></p></button>
-            <button id="btn-theme" aria-label="Changer de thème" title="Thème">◐</button>
+            <button id="btn-aujourdhui" title="Texte du jour">Aujourd'hui <p id="date" style="font-size:0.7rem"></p></button>
+            <button id="btn-theme" aria-label="Changer de thème" title="Yin/Yang">◐</button>
         </div>
     </header>
     <main>
@@ -339,8 +351,8 @@
 	<script src="https://unpkg.com"></script>
 	<script>
   const lenis = new Lenis({
-    duration: 1.2, // Durée de l'inertie en secondes (plus élevé = plus lent)
-    wheelMultiplier: 0.7, // Vitesse de la molette (< 1 = plus lent, > 1 = plus rapide)
+    duration: 1.2, 
+    wheelMultiplier: 1, 
     smoothWheel: true
   });
 
